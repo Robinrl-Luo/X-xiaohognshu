@@ -67,8 +67,8 @@ if [ ! -f "tweet_to_xiaohongshu.py" ]; then
         exit 1
     fi
     
-    # 这里替换成你的 GitHub 仓库地址
-    REPO_URL="https://github.com/你的用户名/tweet-to-xiaohongshu.git"
+    # GitHub 仓库地址
+    REPO_URL="https://github.com/dontbesilent12/tweet-to-xiaohongshu.git"
     
     echo "正在从 $REPO_URL 克隆..."
     git clone "$REPO_URL" tweet-to-xiaohongshu
