@@ -2,10 +2,23 @@
 
 一键将 Twitter/X 推文转换为小红书笔记，支持 AI 智能标题生成。
 
-## 🚀 快速开始
+## 🚀 一键安装
 
-- **首次安装**：请查看 [INSTALL.md](INSTALL.md) 完整安装指南
-- **OpenRouter API Key 配置**：编辑 `config/api_config.json`
+```bash
+curl -fsSL https://raw.githubusercontent.com/dontbesilent12/tweet-to-xiaohongshu/main/install.sh | bash
+```
+
+或手动安装：
+
+```bash
+git clone https://github.com/dontbesilent12/tweet-to-xiaohongshu.git
+cd tweet-to-xiaohongshu
+./install.sh
+```
+
+**配置 API Key**：编辑 `config/api_config.json`，填入 OpenRouter API Key
+
+📚 **详细文档**：[INSTALL.md](INSTALL.md)
 
 ## ⚠️ 重要规则
 
