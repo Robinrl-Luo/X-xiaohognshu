@@ -123,3 +123,13 @@ python tweet_to_xiaohongshu.py "https://x.com/user/status/123" --publish
 4. **创建文件夹** → 以标题命名的文件夹
 5. **保存内容** → 图片 + 文本（含标签）
 6. **发布（可选）** → 使用 `--publish` 参数时发布
+
+---
+
+## 🙏 致谢
+
+本项目使用了以下开源项目：
+
+- [xiaohongshu-mcp](https://github.com/xpzouying/xiaohongshu-mcp) - 小红书 MCP 服务，由 [@xpzouying](https://github.com/xpzouying) 开发
+- [Playwright](https://playwright.dev/) - 浏览器自动化工具
+- [OpenRouter](https://openrouter.ai/) - AI API 聚合平台
