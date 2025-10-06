@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+
+# 发布的推文内容
+published_tweets/
+
+# API Keys 和敏感配置
+config/api_config.json
+*.key
+*.pem
+
+# 小红书 MCP
+xiaohongshu-mcp/cookies/
+xiaohongshu-mcp/*.log
+
+# 临时文件
+*.tmp
+*.temp
+tweet_*.png
+tweet_*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log

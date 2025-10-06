@@ -1,0 +1,7 @@
+{
+  "openrouter": {
+    "api_key": "你的-OpenRouter-API-Key-在这里",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "anthropic/claude-sonnet-4.5"
+  }
+}
