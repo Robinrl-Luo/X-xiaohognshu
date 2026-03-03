@@ -84,10 +84,13 @@ def generate_xiaohongshu_title(tweet_content: str, config: dict = None, system_p
             return None
         
         # 创建 OpenAI 客户端（OpenRouter 兼容 OpenAI API）
-        client = OpenAI(
-            api_key=api_key,
-            base_url=base_url
-        )
+        proxy_server = config.get('proxy', {}).get('server', '')
+        if proxy_server:
+            import httpx
+            http_client = httpx.Client(proxy=proxy_server)
+            client = OpenAI(api_key=api_key, base_url=base_url, http_client=http_client)
+        else:
+            client = OpenAI(api_key=api_key, base_url=base_url)
         
         print(f"🤖 正在调用 {model} 生成标题...")
         
@@ -118,7 +121,7 @@ def generate_xiaohongshu_title(tweet_content: str, config: dict = None, system_p
         return None
 
 
-async def capture_tweet_with_text(url: str, output_dir: str = "."):
+async def capture_tweet_with_text(url: str, output_dir: str = ".", config: dict = None):
     """
     截取推文并提取文字内容
     
@@ -128,15 +131,23 @@ async def capture_tweet_with_text(url: str, output_dir: str = "."):
     async with async_playwright() as p:
         print("🚀 启动浏览器...")
         browser = await p.chromium.launch(
-            headless=True,
+            headless=False,
             args=['--disable-blink-features=AutomationControlled']
         )
-        
+
+        proxy_settings = None
+        if config:
+            proxy_server = config.get('proxy', {}).get('server', '')
+            if proxy_server:
+                proxy_settings = {"server": proxy_server}
+                print(f"🌐 使用代理: {proxy_server}")
+
         context = await browser.new_context(
             viewport={'width': 450, 'height': 1500},
             device_scale_factor=2,
             user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
             locale='zh-CN',
+            proxy=proxy_settings,
         )
         
         page = await context.new_page()
@@ -318,14 +329,18 @@ def publish_to_xiaohongshu(image_path: str, content: str, title: str = None, out
     
     try:
         import requests
-        
+
         # REST API 基础 URL
         api_base = "http://localhost:18060"
+
+        # 对本地 MCP 服务不走代理
+        session = requests.Session()
+        session.trust_env = False
         
         # 1. 检查登录状态
         print("\n🔍 检查登录状态...")
         
-        response = requests.get(f"{api_base}/api/v1/login/status", timeout=30)
+        response = session.get(f"{api_base}/api/v1/login/status", timeout=60)
         result = response.json()
         
         if not result.get('success'):
@@ -353,10 +368,10 @@ def publish_to_xiaohongshu(image_path: str, content: str, title: str = None, out
             "tags": []
         }
         
-        response = requests.post(
+        response = session.post(
             f"{api_base}/api/v1/publish",
             json=publish_payload,
-            timeout=120  # 发布可能需要较长时间
+            timeout=300  # 发布可能需要较长时间
         )
         result = response.json()
         
@@ -448,10 +463,13 @@ async def main():
     
     print("🎯 推文到小红书自动发布工具")
     print("="*50)
-    
+
+    # 加载配置
+    config = load_config()
+
     # 步骤1: 截取推文（临时保存）
     print("📸 步骤1: 截取推文...")
-    temp_image, tweet_text, tweet_id = await capture_tweet_with_text(args.url, ".")
+    temp_image, tweet_text, tweet_id = await capture_tweet_with_text(args.url, ".", config)
     
     if not temp_image or not tweet_text:
         print("❌ 无法获取推文内容")
@@ -465,7 +483,7 @@ async def main():
     
     xiaohongshu_title = args.title
     if not xiaohongshu_title:
-        xiaohongshu_title = generate_xiaohongshu_title(tweet_text)
+        xiaohongshu_title = generate_xiaohongshu_title(tweet_text, config)
         
         if xiaohongshu_title:
             print(f"✅ AI 生成标题: {xiaohongshu_title} ({len(xiaohongshu_title)}字)")

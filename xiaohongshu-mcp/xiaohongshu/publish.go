@@ -38,6 +38,10 @@ func NewPublishImageAction(page *rod.Page) (*PublishAction, error) {
 	pp.MustNavigate(urlOfPublic).MustWaitIdle().MustWaitDOMStable()
 	time.Sleep(1 * time.Second)
 
+	// 截图记录当前页面状态（调试用）
+	pp.MustScreenshot("/tmp/xhs_debug.png")
+	logrus.Infof("已保存页面截图到 /tmp/xhs_debug.png")
+
 	if err := mustClickPublishTab(page, "上传图文"); err != nil {
 		logrus.Errorf("点击上传图文 TAB 失败: %v", err)
 		return nil, err
@@ -244,12 +248,50 @@ func submitPublish(page *rod.Page, title, content string, tags []string) error {
 
 	time.Sleep(1 * time.Second)
 
-	submitButton := page.MustElement("div.submit div.d-button-content")
+	page.MustScreenshot("/tmp/xhs_before_submit.png")
+	logrus.Infof("已保存发布前截图到 /tmp/xhs_before_submit.png")
+
+	submitButton, err := findSubmitButton(page)
+	if err != nil {
+		return errors.Wrap(err, "没有找到发布按钮，请查看截图 /tmp/xhs_before_submit.png")
+	}
 	submitButton.MustClick()
 
 	time.Sleep(3 * time.Second)
 
 	return nil
+}
+
+// findSubmitButton 多选择器 + 文本回退查找发布按钮
+func findSubmitButton(page *rod.Page) (*rod.Element, error) {
+	selectors := []string{
+		"div.submit div.d-button-content",
+		"div.submit .d-button-content",
+		"div.submit button",
+		"div.btn-publish",
+		"div.publish-btn div.d-button-content",
+	}
+
+	for _, sel := range selectors {
+		if elem, err := page.Timeout(3 * time.Second).Element(sel); err == nil {
+			logrus.Infof("找到发布按钮，selector: %s", sel)
+			return elem, nil
+		}
+	}
+
+	// 回退：按文本内容查找
+	elems, err := page.Elements(".d-button-content")
+	if err == nil {
+		for _, elem := range elems {
+			text, _ := elem.Text()
+			if strings.TrimSpace(text) == "发布" {
+				logrus.Infof("通过文本内容找到发布按钮")
+				return elem, nil
+			}
+		}
+	}
+
+	return nil, errors.New("所有选择器均未找到发布按钮")
 }
 
 // 查找内容输入框 - 使用Race方法处理两种样式
