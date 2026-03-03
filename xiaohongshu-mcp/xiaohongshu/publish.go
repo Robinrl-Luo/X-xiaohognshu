@@ -33,16 +33,20 @@ const (
 
 func NewPublishImageAction(page *rod.Page) (*PublishAction, error) {
 
-	pp := page.Timeout(180 * time.Second)
+	// MustNavigate 内部已处理跳转等待，给予独立 120s 超时
+	page.Timeout(120 * time.Second).MustNavigate(urlOfPublic)
 
-	pp.MustNavigate(urlOfPublic).MustWaitIdle().MustWaitDOMStable()
-	time.Sleep(1 * time.Second)
+	// 固定等待 SPA 初始化，避免 WaitIdle 在动态页面上无限挂起
+	time.Sleep(3 * time.Second)
 
-	// 截图记录当前页面状态（调试用）
-	pp.MustScreenshot("/tmp/xhs_debug.png")
+	// 截图用独立超时，不影响后续操作
+	page.Timeout(10 * time.Second).MustScreenshot("/tmp/xhs_debug.png")
 	logrus.Infof("已保存页面截图到 /tmp/xhs_debug.png")
 
-	if err := mustClickPublishTab(page, "上传图文"); err != nil {
+	// 后续点击、上传、发布使用全新的独立 180s 超时
+	pp := page.Timeout(180 * time.Second)
+
+	if err := mustClickPublishTab(pp, "上传图文"); err != nil {
 		logrus.Errorf("点击上传图文 TAB 失败: %v", err)
 		return nil, err
 	}
